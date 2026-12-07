@@ -111,6 +111,7 @@ linear-gradient(var(--c),var(--c)) 100% 100%/8px 1px,linear-gradient(var(--c),va
 .lock::before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;background:#fff;box-shadow:0 0 22px #fff}
 .callout{position:absolute;left:calc(100% + 22px);top:-6px;width:250px;padding:14px;border:1px solid var(--dline);border-left:2px solid #fff;background:color-mix(in srgb,var(--navy) 78%,transparent);backdrop-filter:blur(8px);color:#fff;opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .4s}
 .lock.locked .callout{opacity:1;transform:none}
+.lock.bare .callout{display:none}
 .lock.flip .callout{left:auto;right:calc(100% + 22px)}
 .co-k{display:flex;justify-content:space-between;align-items:center;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dmute)}
 .co-k b{color:#fff;font-weight:500}.co-k .tag{margin:0}

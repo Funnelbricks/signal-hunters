@@ -142,7 +142,13 @@ $$('[data-field]').forEach((cv) => {
     // targets stay clear of the headline (bottom left) on desktop
     // callout must stay above the headline: top band only
     const x = mobile ? W * (0.12 + Math.random() * 0.3) : W * (0.55 + Math.random() * 0.3);
-    const y = mobile ? H * (0.1 + Math.random() * 0.06) : H * (0.08 + Math.random() * 0.09);
+    let y = mobile ? H * (0.1 + Math.random() * 0.06) : H * (0.08 + Math.random() * 0.09);
+    // keep the callout clear of the headline; on short screens show only the reticle
+    const top = nav.getBoundingClientRect().bottom - hero.getBoundingClientRect().top + 40;
+    const room = hero.querySelector('h1').getBoundingClientRect().top - hero.getBoundingClientRect().top - 20;
+    const ch = lock.querySelector('.callout').offsetHeight;
+    y = Math.max(top, Math.min(y, room - ch));
+    lock.classList.toggle('bare', room - top < ch);
     aim.tx = x; aim.ty = y;
     lock.classList.remove('locked');
     lock.classList.toggle('flip', x > W * 0.7 || (mobile && x > W * 0.45));
