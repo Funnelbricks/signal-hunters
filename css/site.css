@@ -52,8 +52,9 @@ em{font-style:normal;color:var(--muted)}
 .links a:hover{opacity:1}
 .links a[aria-current]{background:#fff;color:var(--ink);opacity:1;box-shadow:0 1px 2px rgb(0 0 0/.08)}
 .nav-r{display:flex;justify-content:flex-end;align-items:center;gap:10px}
-.burger{display:none;width:44px;height:44px;border-radius:50%;border:0;background:rgb(127 127 127/.16);color:inherit;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:6px}
-.burger span{width:18px;height:2px;background:currentColor;border-radius:2px;transition:transform .3s}
+.burger{display:none;position:relative;width:44px;height:44px;border-radius:50%;border:0;background:rgb(127 127 127/.16);color:inherit;cursor:pointer}
+.burger span{position:absolute;left:13px;top:21px;width:18px;height:2px;background:currentColor;border-radius:2px;transition:transform .3s}
+.burger span:first-child{transform:translateY(-4px)}.burger span:last-child{transform:translateY(4px)}
 
 /* hero */
 .hero{position:relative;min-height:100svh;background:var(--dark);color:#fff;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:120px 0 0}
@@ -324,10 +325,11 @@ details p{padding:0 0 24px;color:var(--muted);max-width:60ch}
 .links{display:none}
 .bar{grid-template-columns:1fr auto}
 .burger{display:flex}
-body.menu-open .links{display:flex;flex-direction:column;position:absolute;top:calc(100% + 6px);left:var(--gut);right:var(--gut);background:#fff;color:var(--ink);border-radius:16px;padding:8px;box-shadow:0 20px 50px -10px rgb(0 0 0/.35)}
-body.menu-open .links a{padding:14px 16px;font-size:17px}
-body.menu-open .burger span:first-child{transform:translateY(4px) rotate(45deg)}
-body.menu-open .burger span:last-child{transform:translateY(-4px) rotate(-45deg)}
+body.menu-open .nav .links{display:flex;backdrop-filter:none;flex-direction:column;position:absolute;top:calc(100% + 6px);left:var(--gut);right:var(--gut);background:#fff;color:var(--ink);border-radius:16px;padding:8px;box-shadow:0 20px 50px -10px rgb(0 0 0/.35)}
+body.menu-open .links a{padding:14px 16px;font-size:17px;opacity:1}
+body.menu-open .links a[aria-current]{background:var(--blue);color:#fff}
+body.menu-open .burger span:first-child{transform:rotate(45deg)}
+body.menu-open .burger span:last-child{transform:rotate(-45deg)}
 .bento{grid-template-columns:minmax(0,1fr)}
 .bcard,.bcard.wide{grid-column:auto;min-height:0}
 .versus,.expect{grid-template-columns:minmax(0,1fr)}
