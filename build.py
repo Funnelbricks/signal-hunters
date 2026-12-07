@@ -38,8 +38,6 @@ OPP = [
 ]
 OPP_JSON = json.dumps(OPP, ensure_ascii=False).replace("'", "&#39;")
 
-TOPBAR = f"""<div class="topbar" data-ticker='{OPP_JSON}'><span class="tb-k">[Signaal]</span><span class="tb-dot" aria-hidden="true"></span>
-<p class="tb-t"><b>{OPP[0]["n"]}</b> <span>{OPP[0]["s"].lower()}, {OPP[0]["d"]}</span></p><span class="tb-x">Voorbeeld</span></div>"""
 
 # ---------- hero: dot field + scanline + target lock (canvas + DOM overlay) ----------
 HERO = f"""<section class="hero" data-dark>
@@ -161,12 +159,12 @@ HOME = f"""{HERO}
 {SCROLLY}
 </div></section>
 
-<section class="dark-sec" data-dark><div class="wrap">
+<section class="dark-sec" data-dark id="signalen"><div class="wrap">
 {sec_head("Signalen", "Elke verandering is een opening.", "Een signaal is een moment waarop een bedrijf iets nodig heeft. Dit zijn voorbeelden van signalen die een koude prospect warm maken.")}
 <div class="cards">{CARDS}</div>
 </div></section>
 
-<section class="dark-sec data" data-dark><div class="wrap">
+<section class="dark-sec data" data-dark id="warmte"><div class="wrap">
 {sec_head("Warmte", "Je ziet meteen waar je begint.", "Elke kans krijgt een warmte. Hoe hoger, hoe meer er nu speelt.")}
 <div class="data-grid rv"><div class="panel g-panel"><p class="mono">Warmste kans vandaag</p>{gauge(92)}<p class="g-foot"><b>Hendriks Bouw</b> Aanbesteding gewonnen, € 4 mln</p>{EX}</div>
 <div class="panel"><p class="mono">Kansen in jouw sector</p>{TABLE}{EX}</div></div>
@@ -224,7 +222,7 @@ CONTACT = head("Demo", "<span>Zie jouw kansen.</span> <span class='dim'>Live.</s
 <div class="book rv" id="plannen"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>{BOOK}</div>
 </div></section>
 
-<section class="dark-sec" data-dark><div class="wrap">
+<section class="dark-sec" data-dark id="check"><div class="wrap">
 {sec_head("Check", "Hoe koud is jouw pipeline?", "Vink aan wat je herkent.")}
 <div class="check rv" data-check><ul>{"".join(f'<li><label><input type="checkbox"><span class="box">{icon("check")}</span><span>{c}</span></label></li>' for c in CHECK)}</ul>
 <div class="panel g-panel">{gauge(0, "van de 5", " data-gauge")}<p class="g-foot" data-t aria-live="polite">Vink aan wat je herkent.</p></div></div>
@@ -247,9 +245,32 @@ PAGES = {
 WORDMARK = _svg("logo-line.svg", "wordmark")
 
 
+# Nav in Harmonic's format: boxed hairline cells, mono caps, one dropdown, light action cell, scramble on hover.
+CHEV = '<svg class="n-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
+ARROW = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
+PLATFORM = [("hoe-het-werkt.html", "Hoe het werkt", "Van signaal naar warmte naar voorzet"),
+            ("index.html#signalen", "Signalen", "De momenten waarop een bedrijf iets nodig heeft"),
+            ("index.html#warmte", "Warmte", "Zie meteen welke kans het warmst is")]
+
+
+def NAVBAR(slug):
+    cur = lambda s: " aria-current=page" if s == slug else ""
+    sc = lambda label: f'<span data-scramble>{label}</span>'
+    menu = "".join(f'<li><a class="m-item" href="{h}"><span class="m-title">{t}{ARROW}</span><span class="m-note">{n}</span></a></li>' for h, t, n in PLATFORM)
+    rows = "".join(f'<li><a class="n-row n-sub" href="{h}"><span>{t}</span><span class="n-row-note">{n}</span></a></li>' for h, t, n in PLATFORM)
+    return f"""<header class="nav" data-opps='{OPP_JSON}'><nav class="n-box" aria-label="Hoofdmenu">{LOGO}
+<div class="n-links"><div class="n-item" data-dd><button class="n-cell" type="button" aria-expanded="false" aria-controls="dd-platform">{sc("Platform")}{CHEV}</button>
+<div class="n-menu" id="dd-platform" hidden><p class="m-label">Platform</p><ul class="m-list">{menu}</ul></div></div>
+<a class="n-cell" href="sectoren.html"{cur("sectoren")}>{sc("Sectoren")}</a><a class="n-cell" href="contact.html#check">{sc("Pipeline-check")}</a></div>
+<div class="n-actions"><a class="n-cell" href="contact.html"{cur("contact")}>{sc("Contact")}</a><a class="n-cell n-try" href="contact.html#plannen">{sc("Plan een demo")}</a></div>
+<details class="n-phone"><summary class="n-burger"><span class="sr">Menu</span><span class="n-b-ico" aria-hidden="true"><i></i><i></i></span></summary>
+<div class="n-scrim" aria-hidden="true"></div><ul class="n-panel"><li><p class="n-p-label">Platform</p><ul>{rows}</ul></li>
+<li><a class="n-row" href="sectoren.html">Sectoren</a></li><li><a class="n-row" href="contact.html#check">Pipeline-check</a></li><li><a class="n-row" href="contact.html">Contact</a></li><li><a class="n-row n-try" href="contact.html#plannen">Plan een demo</a></li></ul></details>
+</nav></header>"""
+
+
 def page(slug, title, desc, body):
     url = BASE if slug == "index" else f"{BASE}{slug}.html"
-    links = "".join(f'<a href="{s}.html"{" aria-current=page" if s == slug else ""}>{t}</a>' for s, t in NAV)
     return f"""<!doctype html><html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="noindex">
@@ -259,8 +280,7 @@ def page(slug, title, desc, body):
 <meta name="theme-color" content="#000000"><link rel="icon" href="img/mark.svg">
 <link rel="preload" href="fonts/roboto-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/jbmono-500.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style><script>document.documentElement.classList.add('js')</script></head><body>
-<header class="nav">{TOPBAR}<div class="bar">{LOGO}<nav class="links" id="menu">{links}</nav>
-<div class="nav-r">{btn("Plan een demo", "contact.html#plannen", "solid sm")}<button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button></div></div></header>
+{NAVBAR(slug)}
 <main>{body}</main>
 <footer class="foot">
 <div class="wrap foot-top">

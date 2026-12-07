@@ -2,29 +2,59 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const nav = document.querySelector('.nav');
 
-// Mobile menu
-const burger = document.querySelector('.burger');
-burger.addEventListener('click', () => {
-  const open = document.body.classList.toggle('menu-open');
-  burger.setAttribute('aria-expanded', open);
-  if (open) nav.classList.remove('hide');
-});
-$$('.links a').forEach((a) => a.addEventListener('click', () => { document.body.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); }));
+// Nav: solid blue + fade once the page scrolls
+const sentinel = document.createElement('div');
+sentinel.style.cssText = 'position:absolute;top:0;height:24px;width:1px';
+document.body.prepend(sentinel);
+new IntersectionObserver(([e]) => nav.classList.toggle('scrolled', !e.isIntersecting)).observe(sentinel);
 
-// Hide the nav while scrolling down, bring it back on any scroll up
-let lastY = scrollY, ticking = false;
-addEventListener('scroll', () => {
-  if (ticking) return;
-  ticking = true;
-  requestAnimationFrame(() => {
-    const y = scrollY, d = y - lastY;
-    if (Math.abs(d) > 6) {
-      nav.classList.toggle('hide', d > 0 && y > 140 && !document.body.classList.contains('menu-open'));
-      lastY = y;
-    }
-    ticking = false;
-  });
-}, { passive: true });
+// Scramble: letters shuffle and resolve left to right (Harmonic)
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789*+-/_<>';
+const scramble = (el) => {
+  if (reduce || el.dataset.busy) return;
+  const text = el.dataset.text || (el.dataset.text = el.textContent);
+  el.dataset.busy = 1;
+  el.style.minWidth = el.offsetWidth + 'px';
+  let f = 0;
+  const frames = 10 + text.length;
+  const step = () => {
+    const done = Math.floor((f / frames) * text.length * 1.15);
+    el.textContent = [...text].map((ch, i) => (ch === ' ' || ch === '-' || i < done ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+    if (++f <= frames) return setTimeout(step, 32);
+    el.textContent = text;
+    el.style.minWidth = '';
+    delete el.dataset.busy;
+  };
+  step();
+};
+$$('.n-cell').forEach((c) => {
+  const s = c.querySelector('[data-scramble]');
+  if (!s) return;
+  c.addEventListener('mouseenter', () => scramble(s));
+  c.addEventListener('focus', () => scramble(s));
+});
+
+// Dropdown: click toggles, hover opens, Esc / outside click closes
+$$('[data-dd]').forEach((dd) => {
+  const btn = dd.querySelector('.n-cell');
+  const menu = dd.querySelector('.n-menu');
+  let t, byHover = false;
+  const set = (open) => { clearTimeout(t); menu.hidden = !open; btn.setAttribute('aria-expanded', open); if (!open) byHover = false; };
+  // a click right after hover-open keeps it open instead of toggling it shut
+  btn.addEventListener('click', () => { set(byHover || menu.hidden); byHover = false; scramble(btn.querySelector('[data-scramble]')); });
+  if (matchMedia('(hover: hover)').matches) {
+    dd.addEventListener('mouseenter', () => { if (menu.hidden) byHover = true; set(true); });
+    dd.addEventListener('mouseleave', () => { t = setTimeout(() => set(false), 180); });
+  }
+  document.addEventListener('click', (e) => { if (!dd.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+});
+
+// Phone menu (<details>): close on scrim, link or Esc
+const phone = document.querySelector('.n-phone');
+phone.querySelector('.n-scrim').addEventListener('click', () => (phone.open = false));
+$$('.n-panel a', phone).forEach((a) => a.addEventListener('click', () => (phone.open = false)));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') phone.open = false; });
 
 // Reveal on scroll
 const rvIO = new IntersectionObserver((es) => es.forEach((e) => {
@@ -32,18 +62,7 @@ const rvIO = new IntersectionObserver((es) => es.forEach((e) => {
 }), { threshold: 0.15 });
 $$('.rv').forEach((el) => rvIO.observe(el));
 
-// Signal bar: rotate example signals
-const opps = JSON.parse(document.querySelector('[data-ticker]').dataset.ticker);
-const tb = document.querySelector('.tb-t');
-let ti = 0;
-if (!reduce) setInterval(() => {
-  const o = opps[++ti % opps.length];
-  tb.classList.add('out');
-  setTimeout(() => {
-    tb.innerHTML = `<b>${o.n}</b> <span>${o.s.toLowerCase()}, ${o.d}</span>`;
-    tb.classList.remove('out');
-  }, 300);
-}, 4200);
+const opps = JSON.parse(nav.dataset.opps);
 
 // HUD clock
 const clocks = $$('[data-clock]');
