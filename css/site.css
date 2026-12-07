@@ -46,7 +46,7 @@ linear-gradient(var(--c),var(--c)) 100% 100%/8px 1px,linear-gradient(var(--c),va
 .nav.scrolled::before{content:"";position:fixed;inset:0 0 auto;z-index:-1;height:calc(var(--inset) + 104px);background:linear-gradient(var(--blue) calc(var(--inset) + 32px),transparent);pointer-events:none}
 .n-box{position:relative;display:flex;align-items:stretch;height:100%;border:1px solid rgb(255 255 255/.12);color:#fff;background:color-mix(in srgb,var(--blue) 65%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background-color .2s}
 .nav.scrolled .n-box{background:var(--blue)}
-.logo{display:flex;align-items:center;padding-inline:24px;color:#fff}.logo .lockup{height:36px;width:auto}
+.logo{display:flex;align-items:center;padding-inline:24px;color:#fff}.logo .lockup{height:34px;width:auto}
 .logo:active{opacity:.7}
 .n-links,.n-actions,.n-item{display:flex}
 .n-links{border-left:1px solid rgb(255 255 255/.12)}
@@ -336,7 +336,7 @@ summary::-webkit-details-marker{display:none}
 details p{padding:0 0 24px;color:var(--mute);max-width:64ch}
 
 /* footer (Shield light + Harmonic dotted wordmark) */
-.foot{background:#e9e9e9;color:var(--ink);padding-top:clamp(60px,7vw,100px);overflow:hidden}
+.foot{background:#f7f7f7;color:var(--ink);padding-top:clamp(60px,7vw,100px);overflow:hidden}
 .foot-top{display:grid;grid-template-columns:minmax(0,2fr) 1fr 1fr;gap:40px;padding-bottom:56px}
 .fb{display:grid;gap:18px;max-width:440px}.fb>p:not(.mono){color:var(--mute)}
 .fh{margin-bottom:14px}
@@ -344,7 +344,8 @@ details p{padding:0 0 24px;color:var(--mute);max-width:64ch}
 .foot a:hover{color:var(--blue)}
 .legal{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;border-top:1px solid var(--line);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .powered{display:inline-flex;align-items:center;gap:8px}.powered b{color:var(--ink);font-weight:500}
-.wordmark{width:100%;height:auto;margin:clamp(30px,4vw,56px) 0 clamp(24px,3vw,40px);color:var(--blue)}
+.wm{position:relative;width:100%;aspect-ratio:160/19;margin-top:clamp(30px,4vw,56px);color:var(--blue);font-family:var(--mono);cursor:crosshair;touch-action:pan-y}
+.wm canvas{position:absolute;inset:0;width:100%;height:100%}
 
 /* reveal */
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}

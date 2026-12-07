@@ -318,7 +318,7 @@ PAGES = {
     "contact": ("Plan een demo | Signal Hunters", "Plan een demo en zie hoe Signal Hunters werkt voor jouw sector.", CONTACT),
 }
 
-WORDMARK = _svg("logo-line.svg", "wordmark")
+WORDMARK = '<div class="wrap"><div class="wm" data-wordmark role="img" aria-label="Signal Hunter"><canvas aria-hidden="true"></canvas></div></div>'
 
 
 # Nav in Harmonic's format: boxed hairline cells, mono caps, one dropdown, light action cell, scramble on hover.
@@ -367,13 +367,13 @@ def page(slug, title, desc, body):
 </div>
 <div class="wrap legal"><span>&copy; {YEAR} Signal Hunters. Conceptversie.</span>
 <a class="powered" href="https://funnelbricks.com" rel="noopener" target="_blank">Powered by <img src="img/funnelbricks.svg" alt="" width="16" height="16"><b>Funnelbricks</b></a></div>
-<div class="wrap">{WORDMARK}</div>
+{WORDMARK}
 </footer>
-<script src="js/site.js?v={VER}" defer></script></body></html>"""
+<script src="js/site.js?v={VER}" defer></script><script src="js/wordmark.js?v={VER}" defer></script><script src="js/wordmark-fx.js?v={VER}" defer></script></body></html>"""
 
 
 if __name__ == "__main__":
-    VER = hashlib.md5((ROOT / "css/site.css").read_bytes() + (ROOT / "js/site.js").read_bytes()).hexdigest()[:8]
+    VER = hashlib.md5((ROOT / "css/site.css").read_bytes() + (ROOT / "js/site.js").read_bytes() + (ROOT / "js/wordmark.js").read_bytes() + (ROOT / "js/wordmark-fx.js").read_bytes()).hexdigest()[:8]
     ICONS = {f.stem: f.read_text(encoding="utf-8").replace("<svg ", '<svg aria-hidden="true" focusable="false" ') for f in (ROOT / "icons").glob("*.svg")}
     CSS = " ".join(l.strip() for l in ((ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")).splitlines() if l.strip())
     for slug, (t, d, b) in PAGES.items():
