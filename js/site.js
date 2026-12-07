@@ -75,7 +75,7 @@ $$('[data-field]').forEach((cv) => {
   const hero = cv.parentElement;
   const lock = hero.querySelector('[data-lock]');
   const ctx = cv.getContext('2d');
-  const blue = getComputedStyle(document.documentElement).getPropertyValue('--blue-l').trim();
+  const blue = getComputedStyle(document.documentElement).getPropertyValue('--blue-p').trim();
   let W, H, dots = [], pings = [], visible = true, t0 = performance.now();
   const aim = { x: -1, y: -1, tx: -1, ty: -1 };
   const size = () => {
@@ -196,6 +196,28 @@ $$('[data-scrolly]').forEach((box) => {
   }), { rootMargin: '-45% 0px -45% 0px' });
   steps.forEach((s) => io.observe(s));
   steps[0].classList.add('on');
+});
+
+// Voorbeelden explorer: tabs (click, arrow keys)
+$$('[data-explorer]').forEach((ex) => {
+  const tabs = $$('[role=tab]', ex);
+  const show = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length], true); }
+    });
+  });
 });
 
 // Pipeline check: gauge

@@ -25,25 +25,76 @@ def btn(label, href, cls="solid"):
 
 
 DEMO = btn("Plan een demo", "contact.html#plannen")
-EX = '<span class="tag">Voorbeeld</span>'
+EX = '<span class="tag">Fictief voorbeeld</span>'
 
-# Example opportunities. Fictional, always labelled 'Voorbeeld'.
-OPP = [
-    dict(n="Hendriks Bouw", s="Aanbesteding gewonnen", d="€ 4 mln", sec="Bouw", v=92, t="08:14"),
-    dict(n="Van Dijk Installatietechniek", s="12 vacatures in 3 weken", d="+12 fte", sec="Installatie", v=87, t="09:02"),
-    dict(n="Bakker Logistiek", s="Nieuwe vestiging Tilburg", d="18.000 m²", sec="Logistiek", v=81, t="10:47"),
-    dict(n="Mulder Techniek", s="Overname afgerond", d="2 bedrijven", sec="Installatie", v=77, t="11:30"),
-    dict(n="Jansen Infra", s="Omgevingsvergunning verleend", d="Breda", sec="Bouw", v=74, t="13:05"),
-    dict(n="De Vries Groep", s="Investering", d="€ 2,5 mln", sec="Zakelijk", v=69, t="14:21"),
+# Example opportunities. Fictional companies, always labelled 'Fictief voorbeeld'. Each case = one signal worked out in full.
+CASES = [
+    dict(id="verhoef", n="Verhoef & Lamers Bouw", city="'s-Hertogenbosch", sec="Bouw", foto="bouw", v=94, t="08:14", d="€ 4,2 mln",
+         s="Aanbesteding gewonnen: renovatie van drie basisscholen",
+         change="De gemeente gunt Verhoef & Lamers de renovatie en verduurzaming van drie basisscholen. Het werk start in de meivakantie en moet klaar zijn voor het nieuwe schooljaar.",
+         why=[("Extra vakmensen", "Drie locaties tegelijk in veertien weken. Er zijn timmerlieden, installateurs en uitvoerders nodig die nu nog niet op de loonlijst staan."),
+              ("Materiaal op tijd", "Kozijnen, isolatie en installaties hebben levertijden. De inkoop wordt de komende weken vastgelegd."),
+              ("Vaste deadline", "Na de zomer moeten de leerlingen terug. Uitstel kan niet, dus partners die snel kunnen leveren krijgen voorrang.")],
+         voor="Uitzend- en detacheringsbureaus, bouwmaterialen, steigerbouw", wie="Projectleider en inkoper", wanneer="De komende 3 tot 6 weken",
+         als="Detacheringsbureau in de bouw",
+         msg="Gefeliciteerd met de gunning van de drie scholen. Met oplevering voor het nieuwe schooljaar wordt de planning krap. Wij hebben timmerlieden en uitvoerders die in mei kunnen starten. Zal ik deze week drie profielen sturen?"),
+    dict(id="kortveld", n="Kortveld Installatietechniek", city="Apeldoorn", sec="Installatie", foto="installatie", v=89, t="09:02", d="+14 vacatures",
+         s="14 vacatures in drie weken, waarvan 6 voor warmtepompmonteurs",
+         change="Kortveld plaatst in drie weken veertien vacatures. Tegelijk meldt het bedrijf een raamcontract voor de verduurzaming van 900 huurwoningen in de regio.",
+         why=[("Personeel nu nodig", "Zes monteurs vind je niet in een week. Detachering en omscholing zijn direct welkom."),
+              ("Meer bussen en gereedschap", "Elke nieuwe monteur heeft een ingerichte bedrijfsbus en gereedschap nodig."),
+              ("Inkoop schaalt op", "900 woningen betekent grote volumes warmtepompen en installatiemateriaal.")],
+         voor="Technische detachering, opleiders, leasemaatschappijen, groothandels", wie="Operationeel manager en HR", wanneer="Nu, zolang de vacatures openstaan",
+         als="Technisch detacheerder",
+         msg="Ik zag dat jullie flink werven voor warmtepompmonteurs. Wij hebben ervaren monteurs die binnen twee weken kunnen beginnen. Zal ik drie profielen sturen?"),
+    dict(id="brandhorst", n="Brandhorst Logistics", city="Venlo", sec="Logistiek", foto="logistiek", v=86, t="10:47", d="22.000 m²",
+         s="Nieuw distributiecentrum van 22.000 m² in Venray",
+         change="Brandhorst Logistics neemt een nieuw distributiecentrum van 22.000 m² in gebruik. Het moet in het tweede kwartaal draaien voor een nieuwe webwinkelklant.",
+         why=[("Inrichting", "Stellingen, heftrucks, laaddocks en beveiliging moeten er voor de opening staan."),
+              ("Personeel", "Een nieuw distributiecentrum draait op tientallen orderpickers en teamleiders."),
+              ("Systemen", "Een nieuwe klant vraagt vaak om aanpassingen in software, scanners en netwerk.")],
+         voor="Intralogistiek, uitzendbureaus, beveiliging, IT", wie="Facilitair manager en vestigingsmanager", wanneer="Voor de opening in het tweede kwartaal",
+         als="Leverancier van magazijninrichting",
+         msg="Mooi nieuws over het nieuwe distributiecentrum in Venray. Met een opening in het tweede kwartaal moet de inrichting snel rond zijn. Wij leveren en monteren stellingen binnen acht weken. Zullen we volgende week ter plekke kijken?"),
+    dict(id="ruyterwaard", n="De Ruyterwaard Infra", city="Zwolle", sec="Infra", foto="infra", v=79, t="11:30", d="380 woningen",
+         s="Vergunning voor het bouwrijp maken van een nieuwe wijk",
+         change="De omgevingsvergunning voor het bouwrijp maken van een wijk met 380 woningen is verleend. De Ruyterwaard is de aannemer en begint over zes weken.",
+         why=[("Materieel", "Graafmachines, shovels en bouwketen worden voor maanden gehuurd."),
+              ("Grond en riolering", "Zand, buizen en putten worden nu besteld."),
+              ("Veilig werken", "Verkeersmaatregelen en bouwhekken moeten er vanaf de eerste dag staan.")],
+         voor="Materieelverhuur, grond- en rioleringsmateriaal, verkeersbegeleiding", wie="Werkvoorbereider en hoofduitvoerder", wanneer="De komende 6 weken, voor de start",
+         als="Verhuurder van grondverzetmaterieel",
+         msg="Gefeliciteerd met de vergunning voor de nieuwe wijk. Over zes weken gaat het materieel draaien. Wij kunnen graafmachines en keten op tijd op locatie zetten. Zal ik een voorstel maken?"),
+    dict(id="noordkade", n="Noordkade Accountants", city="Groningen", sec="Zakelijk", foto="zakelijk", v=73, t="13:05", d="120 werkplekken",
+         s="Fusie met twee kantoren en verhuizing naar een nieuw pand",
+         change="Noordkade Accountants fuseert met twee kantoren in de regio en verhuist naar een nieuw pand aan de Oosterhaven met 120 werkplekken.",
+         why=[("Inrichting", "Een nieuw kantoor vraagt om meubilair, akoestiek en vergaderruimtes."),
+              ("IT en telefonie", "Drie kantoren gaan naar een netwerk, een telefooncentrale en een manier van werken."),
+              ("Facilitair", "Schoonmaak, catering en beveiliging worden opnieuw ingekocht.")],
+         voor="Kantoorinrichters, IT-dienstverleners, facilitaire bedrijven", wie="Operationeel directeur", wanneer="Tijdens de voorbereiding van de verhuizing",
+         als="IT-dienstverlener",
+         msg="Ik las over de fusie en de verhuizing naar de Oosterhaven. Drie kantoren in een netwerk samenbrengen is een flinke klus. Wij hebben zulke samenvoegingen vaker gedaan. Zullen we een halfuur over de planning praten?"),
+    dict(id="esveld", n="Van Esveld Metaaltechniek", city="Eindhoven", sec="Industrie", foto="industrie", v=68, t="14:21", d="€ 3,1 mln",
+         s="Investering in een nieuwe lasersnijlijn en een grotere hal",
+         change="Van Esveld investeert € 3,1 miljoen in een nieuwe lasersnijlijn en breidt de productiehal uit met 2.500 m².",
+         why=[("Bouw en stroom", "Een grotere hal en zware machines vragen om een zwaardere aansluiting en aanpassingen in de vloer."),
+              ("Mensen", "Een extra lijn draait op operators en onderhoudsmonteurs."),
+              ("Onderhoud", "Nieuwe machines vragen om service- en onderhoudscontracten.")],
+         voor="Elektrotechniek, technische detachering, onderhoudsbedrijven", wie="Technisch directeur", wanneer="Nu, tijdens de voorbereiding van de bouw",
+         als="Elektrotechnisch installateur",
+         msg="Ik zag dat jullie investeren in een nieuwe laserlijn en de hal uitbreiden. Zo'n lijn vraagt vaak om een zwaardere aansluiting. Wij regelen dat van aanvraag tot oplevering. Zullen we even bellen?"),
 ]
-OPP_JSON = json.dumps(OPP, ensure_ascii=False).replace("'", "&#39;")
+OPP = CASES  # hero lock, ranking and table read the same examples
+HOT = CASES[0]
+OPP_JSON = json.dumps([{k: o[k] for k in ('n', 's', 'd', 'v')} for o in OPP], ensure_ascii=False).replace("'", "&#39;")
 
 
 # ---------- hero: dot field + scanline + target lock (canvas + DOM overlay) ----------
 HERO = f"""<section class="hero" data-dark>
+<img class="hero-img" src="img/foto-hero.webp" alt="" fetchpriority="high">
 <canvas class="field" data-field aria-hidden="true"></canvas>
 <div class="lock" data-lock aria-hidden="true"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
-<div class="callout"><p class="co-k">Doel <b data-k="id">0417</b><span class="tag">Voorbeeld</span></p><p class="co-n" data-k="n">{OPP[0]["n"]}</p><p class="co-s" data-k="s">{OPP[0]["s"]}</p>
+<div class="callout"><p class="co-k">Doel <b data-k="id">0417</b><span class="tag">Fictief</span></p><p class="co-n" data-k="n">{OPP[0]["n"]}</p><p class="co-s" data-k="s">{OPP[0]["s"]}</p>
 <div class="co-box"><span><small>Signaal</small><b data-k="d">{OPP[0]["d"]}</b></span><span><small>Warmte</small><b data-k="v">{OPP[0]["v"]}</b></span></div></div></div>
 <div class="hud" aria-hidden="true"><span>[Scan actief]</span><span data-clock>08:14:00</span><span>Sector: alle</span></div>
 <div class="wrap hero-in">
@@ -68,22 +119,17 @@ def view_rank():
     return f'<p class="wl">Gesorteerd op warmte</p><ol class="wlist rank">{rows}</ol>{EX}'
 
 
-WHY = [("Extra mensen", "Een project van deze omvang vraagt om meer handen op korte termijn."),
-       ("Materiaal", "Inkoop en levering moeten nu geregeld worden."),
-       ("Strakke planning", "De startdatum ligt vast. Wie nu belt, is op tijd.")]
-
-
-def view_detail():
-    why = "".join(f'<li><span class="n">0{k + 1}</span><span><b>{t}</b> {d}</span></li>' for k, (t, d) in enumerate(WHY))
-    return f"""<div class="dt-h"><div><p class="wl">Hendriks Bouw</p><p class="dt-n">Aanbesteding gewonnen van <b>€ 4 miljoen</b></p></div><p class="dt-v"><b>92</b><small>Warmte</small></p></div>
+def view_detail(c=HOT):
+    why = "".join(f'<li><span class="n">0{k + 1}</span><span><b>{t}</b> {d}</span></li>' for k, (t, d) in enumerate(c["why"]))
+    return f"""<div class="dt-h"><div><p class="wl">{c["n"]} · {c["city"]}</p><p class="dt-n">{c["s"]}</p></div><p class="dt-v"><b>{c["v"]}</b><small>Warmte</small></p></div>
 <p class="wl">Waarom dit jouw kans is</p><ol class="why">{why}</ol>
-<p class="wl">Jouw voorzet</p><p class="msg">Gefeliciteerd met de gewonnen aanbesteding. Zo'n project vraagt snel om extra capaciteit. Zullen we kort bellen over hoe wij daarbij helpen?</p>
+<p class="wl">Jouw voorzet</p><p class="msg">{c["msg"]}</p>
 <p class="send"><span>Verstuur voorzet</span><span>1 klik</span></p>{EX}"""
 
 
 STEPS = [("Signaal", "Er verandert iets bij een bedrijf", "Een gewonnen aanbesteding, een golf aan vacatures, een nieuwe vestiging. Signal Hunters ziet het zodra het gebeurt.", "Signalen / vandaag", view_signal()),
          ("Warmte", "Alles op volgorde van hoe warm het is", "Geen lange lijst met namen, maar alle kansen in jouw sector op een rij. De warmste staat bovenaan.", "Kansen / jouw sector", view_rank()),
-         ("Voorzet", "Klik en je zit erin", "Je ziet wat er veranderd is, waarom het jouw kans is en je krijgt een voorzet. Eén klik en je zit erin.", "Kans / Hendriks Bouw", view_detail())]
+         ("Voorzet", "Klik en je zit erin", "Je ziet wat er veranderd is, waarom het jouw kans is en je krijgt een voorzet. Eén klik en je zit erin.", "Kans / " + HOT["n"], view_detail())]
 
 SCROLLY = f"""<div class="scrolly" data-scrolly data-step="1">
 <div class="sc-steps">{"".join(f'<article class="sc-step" data-s="{k + 1}"><p class="mono">0{k + 1} / {l}</p><h3>{t}</h3><p>{d}</p><div class="m-only">{win(wt, v)}</div></article>' for k, (l, t, d, wt, v) in enumerate(STEPS))}</div>
@@ -136,22 +182,52 @@ SECTORS = [
      [("Nieuwe vestiging", "Inrichting, personeel en systemen moeten geregeld worden."), ("Investering in wagenpark", "Onderhoud, verzekering en planning schalen mee."), ("Nieuwe grote klant", "Meer volume betekent meer capaciteit.")]),
     ("zakelijk", "Zakelijke dienstverlening", "Groei zie je aan nieuwe mensen, nieuwe kantoren en nieuwe financiering. Precies de momenten waarop een bedrijf luistert.",
      [("Financieringsronde", "Er is budget vrijgemaakt om te groeien."), ("Nieuw kantoor", "Inrichting, IT en diensten moeten opnieuw."), ("Nieuwe directeur", "Een frisse blik en ruimte voor nieuwe partners.")]),
+    ("industrie", "Industrie", "Nieuwe machines, grotere hallen en extra ploegen. Een investering in productie raakt bijna elke leverancier.",
+     [("Investering in een nieuwe lijn", "Stroom, vloer, montage en onderhoud moeten geregeld worden."), ("Extra ploeg", "Meer operators en technici nodig, vaak op korte termijn."), ("Nieuwe certificering", "Processen en apparatuur moeten aan nieuwe eisen voldoen.")]),
 ]
+SECTOR_FOTO = {"bouw": "bouw", "installatie": "installatie", "logistiek": "logistiek", "zakelijk": "zakelijk", "industrie": "industrie"}
+
+
+def case_panel(k, c):
+    why = "".join(f'<li><span class="n">0{j + 1}</span><b>{t}</b><span>{d}</span></li>' for j, (t, d) in enumerate(c["why"]))
+    meta = "".join(f'<div><p class="wl">{l}</p><p>{v}</p></div>' for l, v in (("Kans voor", c["voor"]), ("Wie benader je", c["wie"]), ("Wanneer", c["wanneer"])))
+    return f"""<article class="case" id="case-{c["id"]}" role="tabpanel" aria-labelledby="tab-{c["id"]}"{"" if k == 0 else " hidden"}>
+<div class="case-img"><img src="img/foto-{c["foto"]}.webp" alt="" loading="{"eager" if k == 0 else "lazy"}"><p class="case-chips"><span>{c["sec"]}</span><span>{c["city"]}</span><span>Gezien {c["t"]}</span></p>
+<p class="case-v"><b>{c["v"]}</b><small>Warmte</small></p></div>
+<div class="case-b"><p class="wl">{c["n"]}</p><h3>{c["s"]}</h3>
+<div class="case-sec"><p class="wl">Wat is er veranderd</p><p class="case-change">{c["change"]}</p></div>
+<div class="case-sec"><p class="wl">Waarom dit jouw kans is</p><ol class="case-why">{why}</ol></div>
+<div class="case-meta">{meta}</div>
+<div class="case-voorzet"><p class="wl">Jouw voorzet <span>als {c["als"].lower()}</span></p><p class="msg">{c["msg"]}</p><p class="send"><span>Verstuur voorzet</span><span>1 klik</span></p></div>
+{EX}</div></article>"""
+
+
+EXPLORER = f"""<div class="explorer rv" data-explorer>
+<div class="ex-list" role="tablist" aria-label="Voorbeelden van kansen" aria-orientation="vertical">
+{"".join(f'<button class="ex-item" role="tab" id="tab-{c["id"]}" aria-controls="case-{c["id"]}" aria-selected="{str(k == 0).lower()}" tabindex="{0 if k == 0 else -1}" style="--v:{c["v"]}"><span class="ex-v">{c["v"]}</span><span class="ex-t"><b>{c["n"]}</b><small>{c["sec"]} · {c["s"].split(":")[0]}</small></span><span class="ex-hb"><i></i></span></button>' for k, c in enumerate(CASES))}
+</div>
+<div class="ex-panels">{"".join(case_panel(k, c) for k, c in enumerate(CASES))}</div>
+</div>"""
 
 
 def sec_head(k, title, side=""):
     return f'<div class="sh rv"><p class="mono">[{k}]</p><h2>{title}</h2>{f"<p class=sh-side>{side}</p>" if side else ""}</div>'
 
 
-SLATE = f"""<section class="slate" data-dark><div class="wrap">
+SLATE = f"""<section class="slate" data-dark><img class="slate-img" src="img/foto-slate.webp" alt="" loading="lazy"><div class="wrap">
 <p class="mono">[Het juiste moment]</p>
 <p class="slate-t"><span>Geen afspraak.</span> <span>Geen lijstje.</span> <span class="hl">Gewoon het juiste moment.</span></p>
 <div class="row">{DEMO}</div></div></section>"""
 
 HOME = f"""{HERO}
-<section class="statement" data-dark><div class="wrap">
+<section class="statement"><div class="wrap">
 <p class="mono rv">[Het probleem]</p>
 <p class="st-t" data-words>Verkopen aan bedrijven begint vaak koud. Je weet nooit wie jou op dit moment nodig heeft. Dus bel je lijsten en hoop je op het juiste moment. <span class="hl">Signal Hunters ziet dat moment wel.</span></p>
+</div></section>
+
+<section class="blue-sec" data-dark id="voorbeelden"><div class="wrap">
+{sec_head("Voorbeelden", "Klik op een kans.", "Zo ziet een signaal eruit in Signal Hunters: wat er veranderd is, waarom het jouw kans is, wie je benadert en welke voorzet je krijgt. Alle bedrijven zijn fictieve voorbeelden.")}
+{EXPLORER}
 </div></section>
 
 <section class="light" id="zo-werkt-het"><div class="wrap">
@@ -159,14 +235,14 @@ HOME = f"""{HERO}
 {SCROLLY}
 </div></section>
 
-<section class="dark-sec" data-dark id="signalen"><div class="wrap">
+<section class="white" id="signalen"><div class="wrap">
 {sec_head("Signalen", "Elke verandering is een opening.", "Een signaal is een moment waarop een bedrijf iets nodig heeft. Dit zijn voorbeelden van signalen die een koude prospect warm maken.")}
 <div class="cards">{CARDS}</div>
 </div></section>
 
-<section class="dark-sec data" data-dark id="warmte"><div class="wrap">
+<section class="light data" id="warmte"><div class="wrap">
 {sec_head("Warmte", "Je ziet meteen waar je begint.", "Elke kans krijgt een warmte. Hoe hoger, hoe meer er nu speelt.")}
-<div class="data-grid rv"><div class="panel g-panel"><p class="mono">Warmste kans vandaag</p>{gauge(92)}<p class="g-foot"><b>Hendriks Bouw</b> Aanbesteding gewonnen, € 4 mln</p>{EX}</div>
+<div class="data-grid rv"><div class="panel g-panel"><p class="mono">Warmste kans vandaag</p>{gauge(HOT["v"])}<p class="g-foot"><b>{HOT["n"]}</b> {HOT["d"]}</p>{EX}</div>
 <div class="panel"><p class="mono">Kansen in jouw sector</p>{TABLE}{EX}</div></div>
 </div></section>
 
@@ -174,8 +250,8 @@ HOME = f"""{HERO}
 """
 
 
-def head(k, h1, lead):
-    return f"""<section class="hero hero-sm" data-dark><canvas class="field" data-field aria-hidden="true"></canvas>
+def head(k, h1, lead, foto="slate"):
+    return f"""<section class="hero hero-sm" data-dark><img class="hero-img" src="img/foto-{foto}.webp" alt=""><canvas class="field" data-field aria-hidden="true"></canvas>
 <div class="hud" aria-hidden="true"><span>[{k}]</span><span data-clock>08:14:00</span></div>
 <div class="wrap hero-in"><h1>{h1}</h1><div class="hero-side"><p>{lead}</p></div></div></section>"""
 
@@ -185,7 +261,7 @@ HOE = head("Hoe het werkt", "<span>Van signaal</span> <span class='dim'>naar ges
 <section class="light"><div class="wrap">
 {"".join(f'''<article class="big-step rv"><p class="bs-n" aria-hidden="true">0{k + 1}</p><div class="bs-t"><p class="mono">[0{k + 1} / {l}]</p><h2>{t}</h2><p>{d}</p></div><div class="bs-w">{win(wt, v)}</div></article>''' for k, (l, t, d, wt, v) in enumerate(STEPS))}
 </div></section>
-<section class="dark-sec" data-dark><div class="wrap">
+<section class="blue-sec" data-dark><div class="wrap">
 {sec_head("Het verschil", "Niet harder bellen. Slimmer timen.")}
 <div class="vs rv">
 <div class="vs-c"><p class="mono">[Zonder signaal]</p><ol>{"".join(f"<li><span>0{k + 1}</span>{t}</li>" for k, t in enumerate(["Je belt op goed geluk", "Je hoort pas van een project als de concurrent er al zit", "Je weet niet wie nu budget heeft", "Je opvolging hangt af van wie er tijd heeft"]))}</ol></div>
@@ -194,10 +270,10 @@ HOE = head("Hoe het werkt", "<span>Van signaal</span> <span class='dim'>naar ges
 {SLATE}"""
 
 SECT = head("Sectoren", "<span>Jouw sector.</span> <span class='dim'>Jouw kansen.</span>",
-            "Elke sector heeft zijn eigen signalen. Per sector zie je voorbeelden van momenten waarop een bedrijf iets nodig heeft.") + f"""
+            "Elke sector heeft zijn eigen signalen. Per sector zie je voorbeelden van momenten waarop een bedrijf iets nodig heeft.", "logistiek") + f"""
 <section class="light"><div class="wrap">
 <nav class="sect-nav rv" aria-label="Sectoren">{"".join(f'<a href="#{s}"><span>0{k + 1}</span>{n}</a>' for k, (s, n, _, _) in enumerate(SECTORS))}</nav>
-{"".join(f'''<article class="sector rv" id="{s}"><div class="se-t"><p class="mono">[Sector 0{k + 1}]</p><h2>{n}</h2><p>{intro}</p></div>
+{"".join(f'''<article class="sector rv" id="{s}"><div class="se-t"><p class="mono">[Sector 0{k + 1}]</p><h2>{n}</h2><p>{intro}</p><img class="se-img" src="img/foto-{SECTOR_FOTO[s]}.webp" alt="" loading="lazy"></div>
 <div class="se-l">{win("Signalen / " + n.lower(), '<ol class="wlist sig">' + "".join(f'<li><span class="t">0{j + 1}</span><span class="nm"><b>{t}</b><small>Waarom jouw kans: {w}</small></span><span class="st">Signaal</span></li>' for j, (t, w) in enumerate(sigs)) + "</ol>" + EX)}</div></article>''' for k, (s, n, intro, sigs) in enumerate(SECTORS))}
 <p class="note rv">Staat jouw sector er niet tussen? In de demo kijken we naar de signalen die voor jou tellen.</p>
 </div></section>
@@ -210,19 +286,19 @@ EXPECT = [("Plan een moment", "Kies een tijd die jou uitkomt."), ("Bekijk jouw s
 FAQ = [("Wat is een signaal?", "Een moment waarop er iets verandert bij een bedrijf, zoals een gewonnen aanbesteding, een nieuwe vestiging of een golf aan vacatures. Op zo'n moment heeft een bedrijf vaak iets nodig."),
        ("Wat betekent warm?", "Hoe warmer de kans, hoe hoger hij in jouw overzicht staat. Zo begin je altijd bij de kans waar nu het meeste speelt."),
        ("Wat is een voorzet?", "Een korte uitleg van wat er veranderd is en waarom het jouw kans is, met een opzet voor je eerste bericht."),
-       ("Werkt het voor mijn sector?", "Op deze site zie je voorbeelden uit bouw, installatie, logistiek en zakelijke dienstverlening. In de demo kijken we naar jouw sector.")]
+       ("Werkt het voor mijn sector?", "Op deze site zie je voorbeelden uit bouw, installatie, logistiek, zakelijke dienstverlening en industrie. In de demo kijken we naar jouw sector.")]
 
 BOOK = (f'<iframe title="Plan een demo" src="{CAL}?hide_gdpr_banner=1" loading="lazy"></iframe>' if CAL else
         '<div class="book-empty"><p class="mono">[Online agenda]</p><p class="be-t">De agenda wordt hier gekoppeld.</p><p>Zodra die live staat, plan je hier direct een demo.</p></div>')
 
 CONTACT = head("Demo", "<span>Zie jouw kansen.</span> <span class='dim'>Live.</span>",
-               "In een demo laten we zien hoe Signal Hunters werkt voor jouw sector: van het eerste signaal tot de voorzet.") + f"""
+               "In een demo laten we zien hoe Signal Hunters werkt voor jouw sector: van het eerste signaal tot de voorzet.", "zakelijk") + f"""
 <section class="light"><div class="wrap book-wrap">
 <div class="rv"><p class="mono">[In de demo]</p><ol class="proof">{"".join(f"<li><span>0{k + 1}</span>{p}</li>" for k, p in enumerate(["Het kansenoverzicht van jouw sector", "Hoe een signaal een warme kans wordt", "Hoe de voorzet werkt"]))}</ol></div>
 <div class="book rv" id="plannen"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>{BOOK}</div>
 </div></section>
 
-<section class="dark-sec" data-dark id="check"><div class="wrap">
+<section class="blue-sec" data-dark id="check"><div class="wrap">
 {sec_head("Check", "Hoe koud is jouw pipeline?", "Vink aan wat je herkent.")}
 <div class="check rv" data-check><ul>{"".join(f'<li><label><input type="checkbox"><span class="box">{icon("check")}</span><span>{c}</span></label></li>' for c in CHECK)}</ul>
 <div class="panel g-panel">{gauge(0, "van de 5", " data-gauge")}<p class="g-foot" data-t aria-live="polite">Vink aan wat je herkent.</p></div></div>
@@ -238,7 +314,7 @@ CONTACT = head("Demo", "<span>Zie jouw kansen.</span> <span class='dim'>Live.</s
 PAGES = {
     "index": ("Signal Hunters | Verkopen begint bij het signaal", "Zie alle kansen in jouw sector op volgorde van hoe warm ze zijn, met een voorzet om meteen in te stappen.", HOME),
     "hoe-het-werkt": ("Hoe het werkt | Signal Hunters", "Van signaal naar warmte naar voorzet: zo werkt Signal Hunters.", HOE),
-    "sectoren": ("Sectoren | Signal Hunters", "Voorbeelden van signalen per sector: bouw, installatie, logistiek en zakelijke dienstverlening.", SECT),
+    "sectoren": ("Sectoren | Signal Hunters", "Voorbeelden van signalen per sector: bouw, installatie, logistiek, zakelijke dienstverlening en industrie.", SECT),
     "contact": ("Plan een demo | Signal Hunters", "Plan een demo en zie hoe Signal Hunters werkt voor jouw sector.", CONTACT),
 }
 
@@ -249,6 +325,7 @@ WORDMARK = _svg("logo-line.svg", "wordmark")
 CHEV = '<svg class="n-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
 ARROW = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
 PLATFORM = [("hoe-het-werkt.html", "Hoe het werkt", "Van signaal naar warmte naar voorzet"),
+            ("index.html#voorbeelden", "Voorbeelden", "Zes signalen, volledig uitgewerkt"),
             ("index.html#signalen", "Signalen", "De momenten waarop een bedrijf iets nodig heeft"),
             ("index.html#warmte", "Warmte", "Zie meteen welke kans het warmst is")]
 
@@ -277,7 +354,7 @@ def page(slug, title, desc, body):
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Signal Hunters"><meta property="og:locale" content="nl_NL">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">
-<meta name="theme-color" content="#000000"><link rel="icon" href="img/mark.svg">
+<meta name="theme-color" content="#0237b1"><link rel="icon" href="img/mark.svg">
 <link rel="preload" href="fonts/roboto-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/jbmono-500.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style><script>document.documentElement.classList.add('js')</script></head><body>
 {NAVBAR(slug)}
