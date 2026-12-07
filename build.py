@@ -11,8 +11,9 @@ VER = "dev"
 CSS = ""
 
 NAV = [("index", "Home"), ("hoe-het-werkt", "Hoe het werkt"), ("sectoren", "Sectoren"), ("contact", "Demo")]
-# ponytail: plain text wordmark until the client's logo arrives (Projecten/Signal Hunters/Logo/)
-LOGO = '<a class="logo" href="index.html" aria-label="Signal Hunters, naar home">Signal Hunters</a>'
+# Logo = monoline vector rebuilt from the client's file by brand/logo.py (strokes follow currentColor).
+_svg = lambda f, cls: (ROOT / "img" / f).read_text(encoding="utf-8").replace('xmlns="http://www.w3.org/2000/svg" ', f'class="{cls}" aria-hidden="true" ')
+LOGO = f'<a class="logo" href="index.html" aria-label="Signal Hunter, naar home">{_svg("logo.svg", "lockup")}</a>'
 
 
 def icon(name):
@@ -243,8 +244,7 @@ PAGES = {
     "contact": ("Plan een demo | Signal Hunters", "Plan een demo en zie hoe Signal Hunters werkt voor jouw sector.", CONTACT),
 }
 
-WORDMARK = """<svg class="wordmark" viewBox="0 0 1000 150" aria-hidden="true"><defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.9"/></pattern></defs>
-<text x="0" y="128" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#dots)">SIGNAL HUNTERS</text></svg>"""
+WORDMARK = _svg("logo-line.svg", "wordmark")
 
 
 def page(slug, title, desc, body):
@@ -276,7 +276,6 @@ def page(slug, title, desc, body):
 
 
 if __name__ == "__main__":
-    (ROOT / "img" / "mark.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#03439b"/><circle cx="16" cy="16" r="4" fill="#fff"/></svg>', encoding="utf-8")
     VER = hashlib.md5((ROOT / "css/site.css").read_bytes() + (ROOT / "js/site.js").read_bytes()).hexdigest()[:8]
     ICONS = {f.stem: f.read_text(encoding="utf-8").replace("<svg ", '<svg aria-hidden="true" focusable="false" ') for f in (ROOT / "icons").glob("*.svg")}
     CSS = " ".join(l.strip() for l in ((ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")).splitlines() if l.strip())

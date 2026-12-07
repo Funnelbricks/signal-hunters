@@ -1,7 +1,7 @@
 /* Signal Hunters. Sharp, structural, HUD. Refs: Harmonic (Roboto 700 tight, JetBrains Mono caps, deep blue, grey product window, dotted wordmark),
    Shield (cinematic black, bracket corners, news bar), Saronic (announcement bar, slate block), Profound (hairline grid, fading centred statement, gauge + table).
    One accent: --blue. Everything blue derives from it. No radius anywhere. */
-:root{--blue:#03439b;--blue-l:color-mix(in srgb,var(--blue) 40%,#a8c4ff);
+:root{--blue:#0237b1;--blue-l:color-mix(in srgb,var(--blue) 40%,#a8c4ff);
 --black:#000;--ink:#111;--g1:#0a0b0d;--slate:#121a24;--light:#f0f0f0;--paper:#fff;
 --line:rgb(17 17 17/.1);--dline:rgb(255 255 255/.1);--mute:#6b6b6b;--dmute:rgb(255 255 255/.55);
 --gut:clamp(20px,4vw,72px);--wrap:calc(100% - 2*var(--gut));--ease:cubic-bezier(.2,.7,.1,1);
@@ -48,7 +48,7 @@ linear-gradient(var(--c),var(--c)) 100% 100%/8px 1px,linear-gradient(var(--c),va
 .tb-t.out{opacity:0;transform:translateY(-6px)}
 .tb-x{opacity:.65}
 .bar{height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:0 var(--gut);background:rgb(0 0 0/.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--dline);color:#fff}
-.logo{font-weight:700;font-size:21px;letter-spacing:-.04em;width:max-content}
+.logo{display:block;width:max-content;color:#fff}.logo .lockup{height:38px;width:auto}
 .links{display:flex;gap:30px}
 .links a{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dmute);padding:8px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
 .links a:hover,.links a[aria-current]{color:#fff}
@@ -264,9 +264,7 @@ details p{padding:0 0 24px;color:var(--mute);max-width:64ch}
 .foot a:hover{color:var(--blue)}
 .legal{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;border-top:1px solid var(--line);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .powered{display:inline-flex;align-items:center;gap:8px}.powered b{color:var(--ink);font-weight:500}
-.wordmark{width:100%;margin:clamp(20px,3vw,40px) 0 -1.2%;fill:var(--blue)}
-.wordmark text{font:700 150px Roboto,sans-serif;letter-spacing:-.04em}
-.wordmark circle{fill:var(--blue)}
+.wordmark{width:100%;height:auto;margin:clamp(30px,4vw,56px) 0 clamp(24px,3vw,40px);color:var(--blue)}
 
 /* reveal */
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
