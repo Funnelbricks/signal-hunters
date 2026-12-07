@@ -83,7 +83,7 @@ def detail_card(big=False):
 <div class="dblock"><p class="mono">Wat is er veranderd</p><p class="dchange">Aanbesteding gewonnen van <b>€ 4 miljoen</b>. Start van het project binnen drie maanden.</p></div>
 <div class="dblock"><p class="mono">Waarom dit jouw kans is</p><ul class="why">{why}</ul></div>
 <div class="dblock voorzet"><p class="mono">Jouw voorzet</p><p class="msg">Gefeliciteerd met de gewonnen aanbesteding. Zo'n project vraagt snel om extra capaciteit. Wij helpen bouwbedrijven in de regio daar al mee. Zullen we kort bellen?</p>
-<button class="send" type="button" tabindex="-1">{icon("lightning")} Verstuur voorzet <small>één klik</small></button></div>
+<span class="send">{icon("lightning")} Verstuur voorzet <small>één klik</small></span></div>
 <p class="tag">Voorbeeld</p></div>"""
 
 
@@ -286,7 +286,7 @@ def page(slug, title, desc, body):
 
 
 if __name__ == "__main__":
-    (ROOT / "img" / "mark.svg").write_text(MARK.replace('class="mark" ', 'xmlns="http://www.w3.org/2000/svg" ').replace("currentColor", "#03439b").replace("var(--blue-l)", "#3d7bff"), encoding="utf-8")
+    (ROOT / "img" / "mark.svg").write_text(MARK.replace('class="mark" ', 'xmlns="http://www.w3.org/2000/svg" ').replace("currentColor", "#03439b").replace("var(--blue-l)", "#6d9bff"), encoding="utf-8")
     VER = hashlib.md5((ROOT / "css/site.css").read_bytes() + (ROOT / "js/site.js").read_bytes()).hexdigest()[:8]
     ICONS = {f.stem: f.read_text(encoding="utf-8").replace("<svg ", '<svg aria-hidden="true" focusable="false" ') for f in (ROOT / "icons").glob("*.svg")}
     CSS = " ".join(l.strip() for l in ((ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")).splitlines() if l.strip())

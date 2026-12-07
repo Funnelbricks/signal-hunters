@@ -3,7 +3,11 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // Mobile menu
 const burger = document.querySelector('.burger');
-burger.addEventListener('click', () => burger.setAttribute('aria-expanded', document.body.classList.toggle('menu-open')));
+burger.addEventListener('click', () => {
+  const open = document.body.classList.toggle('menu-open');
+  burger.setAttribute('aria-expanded', open);
+  if (open) document.querySelector('.nav').classList.remove('hide');
+});
 $$('.links a').forEach((a) => a.addEventListener('click', () => { document.body.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); }));
 
 // Nav turns light-on-dark while a [data-dark] block sits under it
