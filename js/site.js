@@ -1,29 +1,17 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const nav = document.querySelector('.nav');
 
 // Mobile menu
 const burger = document.querySelector('.burger');
 burger.addEventListener('click', () => {
   const open = document.body.classList.toggle('menu-open');
   burger.setAttribute('aria-expanded', open);
-  if (open) document.querySelector('.nav').classList.remove('hide');
+  if (open) nav.classList.remove('hide');
 });
 $$('.links a').forEach((a) => a.addEventListener('click', () => { document.body.classList.remove('menu-open'); burger.setAttribute('aria-expanded', false); }));
 
-// Nav turns light-on-dark while a [data-dark] block sits under it
-const nav = document.querySelector('.nav');
-const under = new Set();
-const navIO = new IntersectionObserver((es) => {
-  es.forEach((e) => (e.isIntersecting ? under.add(e.target) : under.delete(e.target)));
-  nav.classList.toggle('on-dark', under.size > 0);
-}, { rootMargin: '-40px 0px -' + (innerHeight - 42) + 'px 0px' });
-$$('[data-dark]').forEach((el) => navIO.observe(el));
-
-// Solid bar once scrolled (sentinel), hide on scroll down, back on any scroll up
-const sentinel = document.createElement('div');
-sentinel.style.cssText = 'position:absolute;top:0;height:40px;width:1px';
-document.body.prepend(sentinel);
-new IntersectionObserver(([e]) => nav.classList.toggle('stuck', !e.isIntersecting)).observe(sentinel);
+// Hide the nav while scrolling down, bring it back on any scroll up
 let lastY = scrollY, ticking = false;
 addEventListener('scroll', () => {
   if (ticking) return;
@@ -40,112 +28,166 @@ addEventListener('scroll', () => {
 
 // Reveal on scroll
 const rvIO = new IntersectionObserver((es) => es.forEach((e) => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add('in');
-  rvIO.unobserve(e.target);
+  if (e.isIntersecting) { e.target.classList.add('in'); rvIO.unobserve(e.target); }
 }), { threshold: 0.15 });
-$$('.rv, .kick').forEach((el) => rvIO.observe(el));
+$$('.rv').forEach((el) => rvIO.observe(el));
 
-// Statement: words light up as it scrolls through the viewport
+// Signal bar: rotate example signals
+const opps = JSON.parse(document.querySelector('[data-ticker]').dataset.ticker);
+const tb = document.querySelector('.tb-t');
+let ti = 0;
+if (!reduce) setInterval(() => {
+  const o = opps[++ti % opps.length];
+  tb.classList.add('out');
+  setTimeout(() => {
+    tb.innerHTML = `<b>${o.n}</b> <span>${o.s.toLowerCase()}, ${o.d}</span>`;
+    tb.classList.remove('out');
+  }, 300);
+}, 4200);
+
+// HUD clock
+const clocks = $$('[data-clock]');
+const tick = () => clocks.forEach((c) => (c.textContent = new Date().toLocaleTimeString('nl-NL')));
+tick();
+if (clocks.length) setInterval(tick, 1000);
+
+// Hero field: dots = companies, a scanline sweeps, signals flash, the lock jumps between targets
+$$('[data-field]').forEach((cv) => {
+  const hero = cv.parentElement;
+  const lock = hero.querySelector('[data-lock]');
+  const ctx = cv.getContext('2d');
+  const blue = getComputedStyle(document.documentElement).getPropertyValue('--blue-l').trim();
+  let W, H, dots = [], pings = [], visible = true, t0 = performance.now();
+  const aim = { x: -1, y: -1, tx: -1, ty: -1 };
+  const size = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = hero.clientWidth; H = hero.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const gap = W < 600 ? 22 : 28;
+    dots = [];
+    for (let y = gap; y < H; y += gap) for (let x = gap / 2; x < W; x += gap) {
+      // ponytail: deterministic jitter so the field doesn't shimmer on resize
+      const j = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+      const r = j - Math.floor(j);
+      if (r < 0.62) dots.push({ x: x + (r - 0.3) * 8, y: y + (r - 0.5) * 6, r });
+    }
+  };
+    // computed colour of color-mix() is 'color(srgb 0.3 ...)', so resolve it by painting one pixel
+  const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  px.fillStyle = blue; px.fillRect(0, 0, 1, 1);
+  const rgb = [...px.getImageData(0, 0, 1, 1).data].slice(0, 3).join(',');
+  const draw = (now) => {
+    if (!visible) return requestAnimationFrame(draw);
+    const t = (now - t0) / 1000;
+    const scan = ((t % 7) / 7) * (W + 200) - 100;
+    ctx.clearRect(0, 0, W, H);
+    const band = ctx.createLinearGradient(scan - 140, 0, scan, 0);
+    band.addColorStop(0, `rgba(${rgb},0)`); band.addColorStop(1, `rgba(${rgb},.10)`);
+    ctx.fillStyle = band; ctx.fillRect(scan - 140, 0, 140, H);
+    ctx.fillStyle = `rgba(${rgb},.55)`; ctx.fillRect(scan, 0, 1, H);
+    for (const d of dots) {
+      const near = Math.max(0, 1 - Math.abs(d.x - scan) / 60);
+      ctx.fillStyle = near > 0 ? `rgba(${rgb},${0.2 + near * 0.8})` : `rgba(255,255,255,${0.16 + d.r * 0.16})`;
+      ctx.fillRect(d.x - 1, d.y - 1, 2, 2);
+      if (near > 0.97 && d.r > 0.6 && Math.random() < 0.08) pings.push({ x: d.x, y: d.y, a: 1 });
+    }
+    pings = pings.filter((p) => (p.a -= 0.012) > 0);
+    for (const p of pings) {
+      const s = 4 + (1 - p.a) * 26;
+      ctx.strokeStyle = `rgba(${rgb},${p.a})`; ctx.strokeRect(p.x - s / 2, p.y - s / 2, s, s);
+      ctx.fillStyle = `rgba(${rgb},${p.a})`; ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+    }
+    if (aim.tx >= 0) {
+      // HUD crosshair follows the lock
+      aim.x = aim.x < 0 || reduce ? aim.tx : aim.x + (aim.tx - aim.x) * 0.06;
+      aim.y = aim.y < 0 || reduce ? aim.ty : aim.y + (aim.ty - aim.y) * 0.06;
+      ctx.fillStyle = `rgba(${rgb},.22)`;
+      ctx.fillRect(0, aim.y, W, 1); ctx.fillRect(aim.x, 0, 1, H);
+      ctx.font = '500 10px JBMono, monospace'; ctx.fillStyle = `rgba(${rgb},.8)`;
+      ctx.fillText(`X ${String(Math.round(aim.x)).padStart(4, '0')}`, aim.x + 8, H - 14);
+      ctx.fillText(`Y ${String(Math.round(aim.y)).padStart(4, '0')}`, 12, aim.y - 8);
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  size();
+  addEventListener('resize', size);
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero);
+  requestAnimationFrame(draw);
+
+  if (!lock) return;
+  const keys = (o) => ({ n: o.n, s: o.s, d: o.d, v: o.v });
+  let k = 0;
+  const jump = () => {
+    const mobile = W < 860;
+    // targets stay clear of the headline (bottom left) on desktop
+    // callout must stay above the headline: top band only
+    const x = mobile ? W * (0.12 + Math.random() * 0.3) : W * (0.55 + Math.random() * 0.3);
+    const y = mobile ? H * (0.1 + Math.random() * 0.06) : H * (0.08 + Math.random() * 0.09);
+    aim.tx = x; aim.ty = y;
+    lock.classList.remove('locked');
+    lock.classList.toggle('flip', x > W * 0.7 || (mobile && x > W * 0.45));
+    lock.style.setProperty('--s', '130px');
+    lock.style.setProperty('--x', x + 'px');
+    lock.style.setProperty('--y', y + 'px');
+    const o = keys(opps[k++ % opps.length]);
+    setTimeout(() => {
+      Object.entries(o).forEach(([key, val]) => { const el = lock.querySelector(`[data-k="${key}"]`); if (el) el.textContent = val; });
+      lock.querySelector('[data-k="id"]').textContent = String(1000 + Math.floor(Math.random() * 8999));
+      lock.style.setProperty('--s', '46px');
+      lock.classList.add('locked');
+      pings.push({ x, y, a: 1 });
+    }, reduce ? 0 : 1100);
+  };
+  lock.classList.add('on');
+  jump();
+  if (!reduce) setInterval(() => !document.hidden && visible && jump(), 5200);
+});
+
+// Statement: words light up while it scrolls through the viewport
 $$('[data-words]').forEach((el) => {
   const walk = (node) => [...node.childNodes].forEach((n) => {
-    if (n.nodeType === 3) {
-      const f = document.createDocumentFragment();
-      n.textContent.split(/(\s+)/).forEach((w) => {
-        if (!w.trim()) return f.append(w);
-        const s = document.createElement('span');
-        s.className = 'w';
-        s.textContent = w;
-        f.append(s);
-      });
-      n.replaceWith(f);
-    } else walk(n);
+    if (n.nodeType !== 3) return walk(n);
+    const f = document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach((w) => {
+      if (!w.trim()) return f.append(w);
+      const s = document.createElement('span');
+      s.className = 'w'; s.textContent = w; f.append(s);
+    });
+    n.replaceWith(f);
   });
   walk(el);
   const words = $$('.w', el);
-  if (reduce) return words.forEach((w) => w.classList.add('on'));
   const paint = () => {
     const r = el.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35)));
+    const p = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.25)));
     words.forEach((w, i) => w.classList.toggle('on', i < p * words.length));
   };
   addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
   paint();
 });
 
-// Live feed: a new opportunity drops in at its warmth rank, the coldest row leaves
-$$('[data-feed]').forEach((panel) => {
-  if (reduce) return;
-  const list = panel.querySelector('.frows');
-  const pool = JSON.parse(panel.dataset.pool);
-  const icon = (name) => (document.querySelector(`.ph-${name}`) || {}).outerHTML || '';
-  const tick = () => {
-    if (document.hidden) return;
-    const rows = $$('li:not(.out)', list);
-    const shown = rows.map((r) => r.querySelector('b').textContent);
-    const free = pool.filter((p) => !shown.includes(p.n));
-    const min = Math.min(...rows.map((r) => +r.style.getPropertyValue('--s')));
-    // ponytail: example feed only; a fresh signal always lands above the coldest row so something visibly changes
-    const it = { ...free[Math.floor(Math.random() * free.length)], v: min + 1 + Math.floor(Math.random() * (97 - min)) };
-    const li = document.createElement('li');
-    li.className = 'new';
-    li.dataset.n = it.n;
-    li.style.setProperty('--s', it.v);
-    li.innerHTML = `<span class="sc">${it.v}</span><span class="co"><b>${it.n}</b><small>${icon(it.i)}${it.s}</small></span><span class="heat"><i></i></span>`;
-    const after = rows.find((r) => +r.style.getPropertyValue('--s') < it.v);
-    list.insertBefore(li, after || null);
-    const last = rows[rows.length - 1];
-    last.classList.add('out');
-    setTimeout(() => last.remove(), 500);
-    setTimeout(() => li.classList.remove('new'), 2400);
-  };
-  setInterval(tick, 3800);
+// Sticky product window follows the step in the middle of the screen
+$$('[data-scrolly]').forEach((box) => {
+  const steps = $$('.sc-step', box);
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    box.dataset.step = e.target.dataset.s;
+    steps.forEach((s) => s.classList.toggle('on', s === e.target));
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach((s) => io.observe(s));
+  steps[0].classList.add('on');
 });
 
-// Story: three acts on a timer, tabs with arrow keys
-$$('[data-story]').forEach((story) => {
-  const tabs = $$('[role=tab]', story);
-  const DUR = 6500;
-  let act = 1, timer;
-  const set = (n, focus) => {
-    act = n;
-    story.dataset.act = n;
-    tabs.forEach((t, i) => {
-      const on = i + 1 === n;
-      t.classList.toggle('on', on);
-      t.setAttribute('aria-selected', on);
-      t.tabIndex = on ? 0 : -1;
-      const bar = t.querySelector('.bar i');
-      bar.style.animation = 'none';
-      bar.offsetWidth;
-      bar.style.animation = '';
-    });
-    if (focus) tabs[n - 1].focus();
-    clearTimeout(timer);
-    if (!reduce) timer = setTimeout(() => set(act % 3 + 1), DUR);
-  };
-  story.style.setProperty('--dur', DUR + 'ms');
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => set(i + 1));
-    t.addEventListener('keydown', (e) => {
-      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (d) { e.preventDefault(); set((act - 1 + d + 3) % 3 + 1, true); }
-    });
-  });
-  if (reduce) return set(3);
-  // start the cycle only once the story is on screen
-  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { set(1); io.disconnect(); } }, { threshold: 0.3 }).observe(story);
-});
-
-// Pipeline check: score ring
+// Pipeline check: gauge
 $$('[data-check]').forEach((box) => {
   const inputs = $$('input', box);
   const LABEL = ['Vink aan wat je herkent.', 'Lekker warm. Signalen maken het nog scherper.', 'Lekker warm. Signalen maken het nog scherper.', 'Lauw. Hier liggen kansen.', 'Koud. Je mist de momenten die ertoe doen.', 'IJskoud. Tijd voor signalen.'];
-  const upd = () => {
-    const n = inputs.filter((i) => i.checked).length;
-    box.querySelector('.ring').style.setProperty('--p', n * 20);
-    box.querySelector('[data-n]').textContent = n;
+  const arc = box.querySelector('.arc.val');
+  inputs.forEach((i) => i.addEventListener('change', () => {
+    const n = inputs.filter((x) => x.checked).length;
+    arc.style.setProperty('--v', n * 20);
+    box.querySelector('[data-g]').textContent = n;
     box.querySelector('[data-t]').textContent = LABEL[n];
-  };
-  inputs.forEach((i) => i.addEventListener('change', upd));
+  }));
 });
